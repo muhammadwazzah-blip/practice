@@ -35,8 +35,9 @@ export type NumericBound = number | undefined;
 export type SignedIncrement = number;
 
 export type ComparableScope =
-  | { type: "zone"; zoneIds: ID[] }
-  | { type: "section"; sectionIds: ID[] };
+  | { type: 'zone'; zoneIds: ID[] }
+  | { type: 'section'; sectionIds: ID[] }
+  | { type: 'proximity'; ofSectionId: ID; radius: number };
 
 export interface PricingRule {
   id: ID;

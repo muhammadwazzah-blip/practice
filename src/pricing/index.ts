@@ -1,5 +1,6 @@
 import { get } from "node:http";
 import { MarketSnapshot, Criteria, PricingRule, Listing } from "../types";
+
 import * as Ramda from "ramda";
 
 export const getRecommendedPricingList = (
@@ -8,13 +9,14 @@ export const getRecommendedPricingList = (
 ) => {
 
     const rules = Ramda.prop("rules", criteria);
-    const recommendedPricingList =  Ramda.map( (rule: PricingRule) => {
-        getRecommendedPrice(rule, snapshot.listings);
-    }, rules);
-
+        const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
+        ruleId: rule.id,
+        result: getRecommendedPrice(rule, snapshot.listings)
+    }),
+    rules);
     return recommendedPricingList;
-
 };
+
 
 export const getRecommendedPrice = (pricingRule: PricingRule, listing: Listing[]) => {
 
@@ -34,19 +36,66 @@ export const getRecommendedPrice = (pricingRule: PricingRule, listing: Listing[]
 }
 
 
-export const getZoneBasedPrice = (pricingRule: PricingRule, listing: Listing[]) => {
-    const zoneListings = Ramda.filter( (item: Listing) => {
-        return Ramda.includes(item.zoneId, pricingRule.target.zoneIds);
+export const getZoneBasedPrice = (pricingRule: PricingRule, listings: Listing[]
+) => {
+
+  const target = pricingRule.target;
+
+  if (target.type !== "zone") {
+    return null;
+  }
+
+  const zoneListings = Ramda.filter(
+    (item: Listing) =>
+      Ramda.includes(item.zoneId, target.zoneIds),
+    listings
+  );
+
+  return getAverageListingPrice(pricingRule, zoneListings);
+
+};
+
+
+export const getSectionBasedPrice = (pricingRule: PricingRule, listings: Listing[]) => {
+
+    const target = pricingRule.target;
+
+    if (target.type !== "section") {
+        return null;
     }
-}
 
-export const getSectionBasedPrice = (pricingRule: PricingRule, listing: Listing[]) => {
-  
-    return 0; 
-}
+    const sectionListings = Ramda.filter(
+        (item: Listing) =>
+            Ramda.includes(item.sectionId, target.sectionIds),
+        listings
+    );
 
-export const getProximityBasedPrice = (pricingRule: PricingRule, listing: Listing[]) => {
+    return getAverageListingPrice(pricingRule,sectionListings);
+
+};
+
+
+export const getProximityBasedPrice = (pricingRule: PricingRule, listings: Listing[]) => {
+    const target = pricingRule.target;
+
+    if (target.type !== "proximity") {
+        return null;
+    }
+
     
-    return 0; 
+    const proximityListings = Ramda.filter(
+        (item: Listing) =>
+            item.sectionId === target.ofSectionId,
+        listings
+    );
+
+    return getAverageListingPrice(pricingRule,proximityListings);
 }
 
+
+export const getAverageListingPrice = (pricingRule: PricingRule,listings: Listing[]) => {
+
+    const prices = Ramda.map( (item: Listing) => item.listing.listingPrice, listings);
+    const total = Ramda.sum(prices);
+    return total / prices.length;
+}

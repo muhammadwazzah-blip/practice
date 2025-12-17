@@ -1,4 +1,4 @@
-import { priceSnapshot } from "./index";
+import { getRecommendedPricingList } from "./index";
 import { MarketSnapshot, Criteria } from "../types";
 
 /* -------- Sample market data -------- */
@@ -52,7 +52,7 @@ const criteria: Criteria = {
 
 /* -------- Initial function call -------- */
 
-const result = priceSnapshot(snapshot, criteria);
+const result = getRecommendedPricingList(snapshot, criteria);
 
 console.log("Pricing result:");
 console.log(JSON.stringify(result, null, 2));
