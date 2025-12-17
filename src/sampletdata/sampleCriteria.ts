@@ -30,7 +30,7 @@ export const sampleCriteria: Criteria = {
       target: {
         type: "proximity",
         ofSectionId: "301",
-        radius: 0
+        radius: 1
       },
       increment: 0,
       minSample: 3

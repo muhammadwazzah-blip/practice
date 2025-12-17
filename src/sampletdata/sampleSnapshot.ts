@@ -77,12 +77,12 @@ export const sampleSnapshot: MarketSnapshot = {
     {
       eventId: "E1",
       zoneId: "Z3",
-      sectionId: "301",
+      sectionId: "300",
       seatId: "P301-1",
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "1",
-      listing: { listingPrice: 50, ageDays: 1 }
+      listing: { listingPrice: 150, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -92,17 +92,17 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "2",
-      listing: { listingPrice: 60, ageDays: 1 }
+      listing: { listingPrice: 160, ageDays: 1 }
     },
     {
       eventId: "E1",
       zoneId: "Z3",
-      sectionId: "301",
+      sectionId: "302",
       seatId: "P301-3",
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "3",
-      listing: { listingPrice: 70, ageDays: 2 }
+      listing: { listingPrice: 170, ageDays: 2 }
     }
   ]
 };
