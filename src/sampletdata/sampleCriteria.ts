@@ -1,0 +1,39 @@
+import { Criteria } from "../types";
+
+export const sampleCriteria: Criteria = {
+  criteriaId: "CRITERIA-1",
+  currency: "USD",
+  rules: [
+    {
+      id: "ZONE_RULE",
+      label: "Zone Z1 + 10",
+      target: {
+        type: "zone",
+        zoneIds: ["Z1"]
+      },
+      increment: 10,
+      minSample: 3
+    },
+    {
+      id: "SECTION_RULE",
+      label: "Section 201 + 5",
+      target: {
+        type: "section",
+        sectionIds: ["201"]
+      },
+      increment: 5,
+      minSample: 3
+    },
+    {
+      id: "PROXIMITY_RULE",
+      label: "Near section 301 + 0",
+      target: {
+        type: "proximity",
+        ofSectionId: "301",
+        radius: 0
+      },
+      increment: 0,
+      minSample: 3
+    }
+  ]
+};

@@ -82,14 +82,22 @@ export const getProximityBasedPrice = (pricingRule: PricingRule, listings: Listi
         return null;
     }
 
-    
-    const proximityListings = Ramda.filter(
-        (item: Listing) =>
-            item.sectionId === target.ofSectionId,
+    const radius = target.radius;
+    const baseSectionId = target.ofSectionId;
+
+    const proximityListings = Ramda.filter((listing: Listing) => {
+    const base = Number(baseSectionId);
+    const section = Number(listing.sectionId);
+
+    return (
+        Number.isFinite(base) &&
+        Number.isFinite(section) &&
+        Math.abs(section - base) <= radius
+        );},
         listings
     );
 
-    return getAverageListingPrice(pricingRule,proximityListings);
+    return getAverageListingPrice(pricingRule, proximityListings);
 }
 
 
@@ -98,4 +106,5 @@ export const getAverageListingPrice = (pricingRule: PricingRule,listings: Listin
     const prices = Ramda.map( (item: Listing) => item.listing.listingPrice, listings);
     const total = Ramda.sum(prices);
     return total / prices.length;
+
 }
