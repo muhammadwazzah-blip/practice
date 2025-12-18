@@ -12,7 +12,8 @@ export const sampleCriteria: Criteria = {
         zoneIds: ["Z1"]
       },
       increment: 10,
-      minSample: 3
+      minSample: 2,
+      maxAgeDays: 1
     },
     {
       id: "SECTION_RULE",
@@ -22,7 +23,8 @@ export const sampleCriteria: Criteria = {
         sectionIds: ["201"]
       },
       increment: 5,
-      minSample: 3
+      minSample: 2,
+      maxAgeDays: 1
     },
     {
       id: "PROXIMITY_RULE",
@@ -33,7 +35,8 @@ export const sampleCriteria: Criteria = {
         radius: 1
       },
       increment: 0,
-      minSample: 3
+      minSample: 2,
+      maxAgeDays: 1
     }
   ]
 };

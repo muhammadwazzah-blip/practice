@@ -6,7 +6,7 @@ export const sampleSnapshot: MarketSnapshot = {
     name: "Mega Concert",
     venue: "City Arena",
     dateISO: "2025-06-01T20:00:00Z",
-    currency: "USD"
+    currency: "US"
   },
   listings: [
     /* -------- ZONE Z1 (3 listings) -------- */
@@ -28,7 +28,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Lower Bowl",
       sectionLabel: "101",
       seatNumber: "2",
-      listing: { listingPrice: 120, ageDays: 2 }
+      listing: { listingPrice: 120, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -38,7 +38,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Lower Bowl",
       sectionLabel: "102",
       seatNumber: "3",
-      listing: { listingPrice: 140, ageDays: 1 }
+      listing: { listingPrice: 140, ageDays: 2 }
     },
 
     /* -------- SECTION 201 (3 listings) -------- */
@@ -60,7 +60,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Middle Bowl",
       sectionLabel: "201",
       seatNumber: "2",
-      listing: { listingPrice: 90, ageDays: 2 }
+      listing: { listingPrice: 90, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -70,7 +70,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Middle Bowl",
       sectionLabel: "201",
       seatNumber: "3",
-      listing: { listingPrice: 100, ageDays: 1 }
+      listing: { listingPrice: 100, ageDays: 2 }
     },
 
     /* -------- PROXIMITY (section 301) -------- */
