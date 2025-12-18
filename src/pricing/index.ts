@@ -13,11 +13,13 @@ export const getRecommendedPricingList = (
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
         ruleId: rule.id,
-        result: getRecommendedPrice(rule, snapshot.listings)
+        result: getRecommendedPriceOfRule(rule, snapshot.listings)
     }),
     rules);
+
     return recommendedPricingList;
 };
+
 
 const assertSameCurrency = (
   snapshot: MarketSnapshot,
@@ -31,17 +33,17 @@ const assertSameCurrency = (
 };
 
 
-export const getRecommendedPrice = (pricingRule: PricingRule, listing: Listing[]) => {
+export const getRecommendedPriceOfRule = (pricingRule: PricingRule, listing: Listing[]) => {
 
     const scopeType = Ramda.prop("type", pricingRule.target);
 
     switch (scopeType) {
         case "zone":
-            return getZoneBasedPrice(pricingRule, listing);
+            return getZoneBasedRecommendedPriceOfRule(pricingRule, listing);
         case "section":
-            return getSectionBasedPrice(pricingRule, listing);
+            return getSectionBasedRecommendedPriceOfRule(pricingRule, listing);
         case "proximity":
-            return getProximityBasedPrice(pricingRule, listing);
+            return getProximityBasedRecommendedPriceOfRule(pricingRule, listing);
         default:
             throw new Error(`Unsupported scope type: ${scopeType}`);
     }
@@ -49,7 +51,7 @@ export const getRecommendedPrice = (pricingRule: PricingRule, listing: Listing[]
 }
 
 
-export const getZoneBasedPrice = (pricingRule: PricingRule, listings: Listing[]
+export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]
 ) => {
 
   const target = pricingRule.target;
@@ -70,7 +72,8 @@ export const getZoneBasedPrice = (pricingRule: PricingRule, listings: Listing[]
       item.listing.ageDays <= pricingRule.maxAgeDays
   ))(listings);
 
-  if (ifValidListingSize(zoneListings, pricingRule.minSample) === false) {
+
+  if (isListSizeValid(zoneListings, pricingRule.minSample) === false) {
     return null;
   }
 
@@ -79,7 +82,7 @@ export const getZoneBasedPrice = (pricingRule: PricingRule, listings: Listing[]
 };
 
 
-export const getSectionBasedPrice = (pricingRule: PricingRule, listings: Listing[]) => {
+export const getSectionBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
 
     const target = pricingRule.target;
 
@@ -101,7 +104,7 @@ export const getSectionBasedPrice = (pricingRule: PricingRule, listings: Listing
     )(listings);
 
 
-    if (ifValidListingSize(sectionListings, pricingRule.minSample) === false) {
+    if (isListSizeValid(sectionListings, pricingRule.minSample) === false) {
       return null;
     }
 
@@ -110,7 +113,8 @@ export const getSectionBasedPrice = (pricingRule: PricingRule, listings: Listing
 };
 
 
-export const getProximityBasedPrice = (pricingRule: PricingRule, listings: Listing[]) => {
+export const getProximityBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
+
     const target = pricingRule.target;
 
     if (target.type !== "proximity") {
@@ -133,15 +137,14 @@ export const getProximityBasedPrice = (pricingRule: PricingRule, listings: Listi
       }),
     Ramda.filter((listing: Listing) =>
         Number.isFinite(listing.listing.listingPrice),
-    )
-    ,Ramda.filter((item: Listing) =>
+    ),
+    Ramda.filter((item: Listing) =>
         pricingRule.maxAgeDays == null ||
         item.listing.ageDays <= pricingRule.maxAgeDays
-    )
-    
-    )(listings);
+    ))(listings);
 
-    if (ifValidListingSize(proximityListings, pricingRule.minSample) === false) {
+
+    if (isListSizeValid(proximityListings, pricingRule.minSample) === false) {
       return null;
     }
 
@@ -158,11 +161,14 @@ export const getAverageListingPrice = (pricingRule: PricingRule,listings: Listin
 
     const finalPrice = clampPrice(mean + pricingRule.increment,pricingRule.floor,pricingRule.ceiling);
     return finalPrice;
+
 }
 
-export const ifValidListingSize = (listings: Listing[], minSample?: number) => {
+
+export const isListSizeValid = (listings: Listing[], minSample?: number) => {
   return !(Ramda.isEmpty(listings) || Ramda.length(listings) < (minSample ?? 0));
 }
+
 
 export const clampPrice = (
   price: number,
