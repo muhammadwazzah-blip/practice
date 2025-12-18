@@ -12,15 +12,15 @@ export const getRecommendedPricingList = (
 
     if (isCurrencyMissmatched(snapshot, criteria)) {
         return {
-          rule: "Currency mismatch between snapshot and criteria",
-          recommendedPricingList: []
+          ruleId: "Currency mismatch between snapshot and criteria",
+          recommendedPrice: 0
         }
     }
 
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
-        rule: rule.id,
-        recommendedPri: getRecommendedPriceOfRule(rule, snapshot.listings)
+        ruleId: rule.id,
+        recommendedPrice: getRecommendedPriceOfRule(rule, snapshot.listings)
     }),
     rules);
 
@@ -178,7 +178,7 @@ export const isInSelectedArea =
   (areaIds: ID[]) =>
   (areaId: ID): boolean =>
     Ramda.includes(areaId, areaIds);
-  
+
 
 export const isInProximity =
   (ofSectionId: ID, listSectionId: ID, radius: number) => {

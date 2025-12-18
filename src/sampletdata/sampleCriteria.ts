@@ -1,5 +1,8 @@
 import { Criteria } from "../types";
 
+
+
+
 export const sampleCriteria: Criteria = {
   criteriaId: "CRITERIA-1",
   currency: "USD",

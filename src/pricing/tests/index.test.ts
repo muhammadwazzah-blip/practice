@@ -2,53 +2,84 @@ import { describe, it, expect } from "vitest";
 import { calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasValidListingPrice, isInProximity, isListSizeValid } from "../index";
 import { isFreshList } from "../index";
 import { clampPrice } from "../index";
+import { sampleTestCriteria} from "../../sampleTestData/sampleTestCriteria";    
+import { sampleTestSnapshot } from "../../sampleTestData/sampleTestSnapshot";
+import { sampleTestFailCriteria } from "../../sampleTestData/sampleTestCriteria";
+import { sampleTestFailSnapshot } from "../../sampleTestData/sampleTestSnapshot";
 
 
+import { getProximityBasedRecommendedPriceOfRule } from "../index"; 
+import { getSectionBasedRecommendedPriceOfRule } from "../index";
+import { getZoneBasedRecommendedPriceOfRule } from "../index";
 
 
-/*describe("Pricing Engine", () => {
-  it("returns recommended prices for zone, section, and proximity rules", () => {
-    const result = getRecommendedPricingList(
-      sampleSnapshot,
-      sampleCriteria
-    );
+describe("getRecommendedPricingList", () => {
 
-    expect(Array.isArray(result)).toBe(true);
+  it("returns recommended prices for all rules", () => {
+    const testSnapshot = sampleTestSnapshot;
+    const testCriteria = sampleTestCriteria;
 
+    const result = getRecommendedPricingList(testSnapshot, testCriteria);
     expect(result).toEqual([
-      {
-        rule: "ZONE_RULE",
-        recommendedPrice: 120
-      },
-      {
-        rule: "SECTION_RULE",
-        recommendedPrice: 90
-      },
-      {
-        rule: "PROXIMITY_RULE",
-        recommendedPrice: 160
-      }
+      { ruleId: "ZONE_RULE", recommendedPrice: 120 },
+      { ruleId: "SECTION_RULE", recommendedPrice: 90 },
+      { ruleId: "PROXIMITY_RULE", recommendedPrice: 160 }
     ]);
   });
-});*/
+
+  it("returns nothing when currency mismatch", () => {
+    const testSnapshot = sampleTestFailSnapshot;
+    const testCriteria = sampleTestFailCriteria;
+    const result = getRecommendedPricingList(testSnapshot, testCriteria);
+    expect(result).toEqual(
+      { ruleId: "Currency mismatch between snapshot and criteria", recommendedPrice: 0 },
+    );
+  });
+
+  });   
+
+
+describe("getZoneBasedRecommendedPriceOfRule", () => {
+
+  it("returns recommended price based on zone rule", () => {
+    const testList = sampleTestSnapshot.listings;
+    const zoneRule = sampleTestCriteria.rules.find(r => r.id === "ZONE_RULE");
+    const result = getZoneBasedRecommendedPriceOfRule(zoneRule, testList);
+    expect(result).toBe(120);
+  });
+  }); 
+
+
+describe("getSectionBasedRecommendedPriceOfRule", () => {
+
+  it("returns recommended price based on section rule", () => {
+    const testList = sampleTestSnapshot.listings;
+    const sectionRule = sampleTestCriteria.rules.find(r => r.id === "SECTION_RULE");
+    const result = getSectionBasedRecommendedPriceOfRule(sectionRule, testList);
+    expect(result).toBe(90);
+  });
+  }); 
 
 
 describe("getProximityBasedRecommendedPriceOfRule", () => {
 
- /* it("returns recommended price based on proximity rule", () => {
-    const testRule = sampleCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
-    if (!testRule) {
-      throw new Error("Test rule not found");
-    }
-
-    const testList = sampleSnapshot.listings;
-
-    const result = getProximityBasedRecommendedPriceOfRule(testRule, testList);
+  it("returns recommended price based on proximity rule", () => {
+    const testList = sampleTestSnapshot.listings;
+    const proximityRule = sampleTestCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
+    const result = getProximityBasedRecommendedPriceOfRule(proximityRule, testList);
     expect(result).toBe(160);
-  });*/
+  });
+  });
+
+
+  it("returns null when not enough valid listings in proximity", () => {
+    const testList = sampleTestSnapshot.listings.slice(0, 2); 
+    const proximityRule = sampleTestCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
+    const result = getProximityBasedRecommendedPriceOfRule(proximityRule, testList);
+    expect(result).toBeNull();
+
 
 });
-
 
 describe("calculateMeanListingPrice", () => {
 
