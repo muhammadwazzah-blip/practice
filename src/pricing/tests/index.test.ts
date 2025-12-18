@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { getRecommendedPricingList, hasValidListingPrice } from "../index";
+import { calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasValidListingPrice, isInProximity, isListSizeValid } from "../index";
 import { isFreshList } from "../index";
+import { clampPrice } from "../index";
 
 import { sampleSnapshot }  from "../../sampletdata/sampleSnapshot";
 import { sampleCriteria } from "../../sampletdata/sampleCriteria";
@@ -31,28 +32,79 @@ import { sampleCriteria } from "../../sampletdata/sampleCriteria";
   });
 });*/
 
+describe("calculateMeanListingPrice", () => {
+
+  it("calculates the mean listing price correctly", () => {
+    const testList = sampleSnapshot.listings;
+    const result = calculateMeanListingPrice(testList);
+    expect(result).toBe(123.33333333333333);
+  });
+
+});
+
+
+describe("isListSizeValid", () => {
+
+  it("returns true when listings length meets or exceeds minSample", () => {
+    const testList = sampleSnapshot.listings.slice(0, 5); 
+    const result = isListSizeValid(testList, 3);
+    expect(result).toBe(true);
+  });
+
+  it("returns true when listings length meets or exceeds minSample", () => {
+    const testList = sampleSnapshot.listings.slice(0, 3); 
+    const result = isListSizeValid(testList, 3);
+    expect(result).toBe(true);
+  });
+
+  it("returns false when listings length is below minSample", () => {
+    const testList = sampleSnapshot.listings.slice(0, 2); 
+    const result = isListSizeValid(testList, 3);
+    expect(result).toBe(false);
+  });
+
+   it("returns false when listings is empty", () => {
+    const testList = sampleSnapshot.listings.slice(0, 0); 
+    const result = isListSizeValid(testList, 3);
+    expect(result).toBe(false);
+  });
+
+});
+
+
+describe("clampPrice", () => {
+
+  it("clamps price within min and max bounds", () => { 
+    const result = clampPrice(150, 100, 200)
+    expect(result).toBe(150);
+   });
+
+   it("clamps price within below bounds", () => { 
+    const result = clampPrice(50, 100, 200)
+    expect(result).toBe(100);
+   });
+
+   it("clamps price within min and max bounds", () => { 
+    const result = clampPrice(250, 100, 200)
+    expect(result).toBe(200);
+   });
+
+  });
+
 describe("isInProximity", () => {
 
-  it("returns true for listings within the specified radius", () => {
-    const isInProximity = (baseSectionId: string, radius: number) => {
-      return (listingSectionId: string) => {
-        const distanceMap: Record<string, number> = {
-          "SECTION_1": 5,
-          "SECTION_2": 15,
-          "SECTION_3": 25
-        };
-        const distance = distanceMap[listingSectionId] || Infinity;
-        return distance <= radius;
-      };
-    };
-
-    const checkProximity = isInProximity("BASE_SECTION", 20);
-
-    expect(checkProximity("SECTION_1")).toBe(true);
-    expect(checkProximity("SECTION_2")).toBe(true);
-    expect(checkProximity("SECTION_3")).toBe(false);
+  it("returns true when listing is within the specified radius", () => {
+    const result = isInProximity("100", "105", 10);
+    expect(result).toBe(true);
   });
+
+  it("returns false when listing is outside the specified radius", () => {
+    const result = isInProximity("100", "120", 10);
+    expect(result).toBe(false);
+  });
+
 });
+
 
 describe("isValidListingPrice", () => {
 
