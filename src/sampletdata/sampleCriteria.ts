@@ -16,7 +16,9 @@ export const sampleCriteria: Criteria = {
       },
       increment: 10,
       minSample: 2,
-      maxAgeDays: 1
+      maxAgeDays: 1,
+      floor: 130,
+      ceiling: 200
     },
     {
       id: "SECTION_RULE",
@@ -27,7 +29,9 @@ export const sampleCriteria: Criteria = {
       },
       increment: 5,
       minSample: 1,
-      maxAgeDays: 1
+      maxAgeDays: 1,
+      floor: 10,
+      ceiling: 80
     },
     {
       id: "PROXIMITY_RULE",
@@ -39,7 +43,9 @@ export const sampleCriteria: Criteria = {
       },
       increment: 0,
       minSample: 2,
-      maxAgeDays: 2
+      maxAgeDays: 2,
+      floor: 0,
+      ceiling: 1250
     }
   ]
 };
