@@ -11,7 +11,10 @@ export const getRecommendedPricingList = (
 ) => {
 
     if (isCurrencyMissmatched(snapshot, criteria)) {
-        return [];
+        return {
+          message: "Currency mismatch between snapshot and criteria",
+          recommendedPricingList: []
+        }
     }
 
     const rules = Ramda.prop("rules", criteria);
@@ -131,12 +134,21 @@ export const getProximityBasedRecommendedPriceOfRule = (pricingRule: PricingRule
 
 export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule,listings: Listing[]) => {
 
+    const mean = calculateMeanListingPrice(listings);
+    const finalPrice = clampPrice(mean + pricingRule.increment,pricingRule.floor,pricingRule.ceiling);
+
+    return finalPrice;
+
+}
+
+
+export const calculateMeanListingPrice = (listings: Listing[]) => {
+
     const prices = Ramda.map( (item: Listing) => item.listing.listingPrice, listings);
     const total = Ramda.sum(prices);
     const mean = total / prices.length;
 
-    const finalPrice = clampPrice(mean + pricingRule.increment,pricingRule.floor,pricingRule.ceiling);
-    return finalPrice;
+    return mean;
 
 }
 
