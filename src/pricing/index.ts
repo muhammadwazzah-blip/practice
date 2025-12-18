@@ -19,8 +19,8 @@ export const getRecommendedPricingList = (
 
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
-        ruleId: rule.id,
-        result: getRecommendedPriceOfRule(rule, snapshot.listings)
+        rule: rule.id,
+        recommendedPricingList: getRecommendedPriceOfRule(rule, snapshot.listings)
     }),
     rules);
 
@@ -90,12 +90,15 @@ export const getSectionBasedRecommendedPriceOfRule = (pricingRule: PricingRule, 
         return null;
     }
 
+    console.log("Target Section IDs:", target.sectionIds);
+
     const sectionListings = Ramda.pipe(
     Ramda.filter(isInZone(target.sectionIds)),
     Ramda.filter(hasValidListingPrice),
     Ramda.filter(isFreshList(pricingRule.maxAgeDays))
     )(listings);
 
+    console.log("Section Listings Length:", sectionListings.length);
 
     if (isListSizeValid(sectionListings, pricingRule.minSample) === false) {
       return null;

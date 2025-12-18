@@ -6,7 +6,7 @@ export const sampleSnapshot: MarketSnapshot = {
     name: "Mega Concert",
     venue: "City Arena",
     dateISO: "2025-06-01T20:00:00Z",
-    currency: "US"
+    currency: "USD"
   },
   listings: [
     /* -------- ZONE Z1 (3 listings) -------- */
