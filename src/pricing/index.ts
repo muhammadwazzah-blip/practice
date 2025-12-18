@@ -29,7 +29,7 @@ export const getRecommendedPricingList = (
 };
 
 
-const isCurrencyMissmatched = (
+export const isCurrencyMissmatched = (
   snapshot: MarketSnapshot,
   criteria: Criteria
 ) => {
@@ -66,11 +66,6 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
     return null;
   }
 
-  Ramda.filter(listings => {
-    console.log("Listing Zone ID:", listings.zoneId);
-    return true;
-  }, listings);
-
   const zoneListings = Ramda.pipe(
   Ramda.filter((l: Listing) =>
     isInSelectedArea(target.zoneIds)(l.zoneId)
@@ -78,12 +73,11 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
   Ramda.filter(hasValidListingPrice),
   Ramda.filter(isFreshList(pricingRule.maxAgeDays))
 
-)(listings);
-
+  )(listings);
 
 
   if (isListSizeValid(zoneListings, pricingRule.minSample) === false) {
-    return null;
+      return null;
   }
 
   return calculateAndReturnFinalListingPrice(pricingRule, zoneListings);
