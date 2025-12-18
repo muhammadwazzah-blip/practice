@@ -66,11 +66,20 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
     return null;
   }
 
-    const zoneListings = Ramda.pipe(
-    Ramda.filter(isInZone(target.zoneIds)),
-    Ramda.filter(hasValidListingPrice),
-    Ramda.filter(isFreshList(pricingRule.maxAgeDays))
-  )(listings);
+  Ramda.filter(listings => {
+    console.log("Listing Zone ID:", listings.zoneId);
+    return true;
+  }, listings);
+
+  const zoneListings = Ramda.pipe(
+  Ramda.filter((l: Listing) =>
+    isInSelectedArea(target.zoneIds)(l.zoneId)
+  ),
+  Ramda.filter(hasValidListingPrice),
+  Ramda.filter(isFreshList(pricingRule.maxAgeDays))
+
+)(listings);
+
 
 
   if (isListSizeValid(zoneListings, pricingRule.minSample) === false) {
@@ -90,15 +99,13 @@ export const getSectionBasedRecommendedPriceOfRule = (pricingRule: PricingRule, 
         return null;
     }
 
-    console.log("Target Section IDs:", target.sectionIds);
-
     const sectionListings = Ramda.pipe(
-    Ramda.filter(isInZone(target.sectionIds)),
-    Ramda.filter(hasValidListingPrice),
-    Ramda.filter(isFreshList(pricingRule.maxAgeDays))
+      Ramda.filter((l: Listing) =>
+      isInSelectedArea(target.sectionIds)(l.sectionId)
+    ),
+      Ramda.filter(hasValidListingPrice),
+      Ramda.filter(isFreshList(pricingRule.maxAgeDays))
     )(listings);
-
-    console.log("Section Listings Length:", sectionListings.length);
 
     if (isListSizeValid(sectionListings, pricingRule.minSample) === false) {
       return null;
@@ -177,10 +184,10 @@ export const clampPrice = (
 };
 
 
-export const isInZone =
-  (zoneIds: ID[]) =>
-  (listing: Listing): boolean =>
-    Ramda.includes(listing.zoneId, zoneIds);
+export const isInSelectedArea =
+  (areaIds: ID[]) =>
+  (areaId: ID): boolean =>
+    Ramda.includes(areaId, areaIds);
 
 
 export const isInProximity =

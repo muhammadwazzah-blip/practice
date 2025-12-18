@@ -20,7 +20,7 @@ export const sampleCriteria: Criteria = {
       label: "Section 201 + 5",
       target: {
         type: "section",
-        sectionIds: ["101", "201"]
+        sectionIds: ["201"]
       },
       increment: 5,
       minSample: 1,
@@ -36,7 +36,7 @@ export const sampleCriteria: Criteria = {
       },
       increment: 0,
       minSample: 2,
-      maxAgeDays: 1
+      maxAgeDays: 2
     }
   ]
 };
