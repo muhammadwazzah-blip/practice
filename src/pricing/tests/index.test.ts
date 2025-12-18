@@ -3,8 +3,8 @@ import { calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasVa
 import { isFreshList } from "../index";
 import { clampPrice } from "../index";
 
-import { sampleSnapshot }  from "../../sampletdata/sampleSnapshot";
-import { sampleCriteria } from "../../sampletdata/sampleCriteria";
+
+
 
 /*describe("Pricing Engine", () => {
   it("returns recommended prices for zone, section, and proximity rules", () => {
@@ -32,10 +32,28 @@ import { sampleCriteria } from "../../sampletdata/sampleCriteria";
   });
 });*/
 
+
+describe("getProximityBasedRecommendedPriceOfRule", () => {
+
+ /* it("returns recommended price based on proximity rule", () => {
+    const testRule = sampleCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
+    if (!testRule) {
+      throw new Error("Test rule not found");
+    }
+
+    const testList = sampleSnapshot.listings;
+
+    const result = getProximityBasedRecommendedPriceOfRule(testRule, testList);
+    expect(result).toBe(160);
+  });*/
+
+});
+
+
 describe("calculateMeanListingPrice", () => {
 
   it("calculates the mean listing price correctly", () => {
-    const testList = sampleSnapshot.listings;
+    const testList = sampleTestSnapshot.listings;
     const result = calculateMeanListingPrice(testList);
     expect(result).toBe(123.33333333333333);
   });
@@ -46,25 +64,25 @@ describe("calculateMeanListingPrice", () => {
 describe("isListSizeValid", () => {
 
   it("returns true when listings length meets or exceeds minSample", () => {
-    const testList = sampleSnapshot.listings.slice(0, 5); 
+    const testList = sampleTestSnapshot.listings.slice(0, 5); 
     const result = isListSizeValid(testList, 3);
     expect(result).toBe(true);
   });
 
   it("returns true when listings length meets or exceeds minSample", () => {
-    const testList = sampleSnapshot.listings.slice(0, 3); 
+    const testList = sampleTestSnapshot.listings.slice(0, 3); 
     const result = isListSizeValid(testList, 3);
     expect(result).toBe(true);
   });
 
   it("returns false when listings length is below minSample", () => {
-    const testList = sampleSnapshot.listings.slice(0, 2); 
+    const testList = sampleTestSnapshot.listings.slice(0, 2); 
     const result = isListSizeValid(testList, 3);
     expect(result).toBe(false);
   });
 
    it("returns false when listings is empty", () => {
-    const testList = sampleSnapshot.listings.slice(0, 0); 
+    const testList = sampleTestSnapshot.listings.slice(0, 0); 
     const result = isListSizeValid(testList, 3);
     expect(result).toBe(false);
   });
