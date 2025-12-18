@@ -1,5 +1,4 @@
 import { getRecommendedPricingList } from "./index";
-/*import { MarketSnapshot, Criteria } from "../types";*/
 
 import { sampleSnapshot as snapshot } from "../sampletdata/sampleSnapshot";
 import { sampleCriteria as criteria } from "../sampletdata/sampleCriteria";

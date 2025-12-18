@@ -12,7 +12,7 @@ export const getRecommendedPricingList = (
 
     if (isCurrencyMissmatched(snapshot, criteria)) {
         return {
-          message: "Currency mismatch between snapshot and criteria",
+          rule: "Currency mismatch between snapshot and criteria",
           recommendedPricingList: []
         }
     }
@@ -20,7 +20,7 @@ export const getRecommendedPricingList = (
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
         rule: rule.id,
-        recommendedPricingList: getRecommendedPriceOfRule(rule, snapshot.listings)
+        recommendedPri: getRecommendedPriceOfRule(rule, snapshot.listings)
     }),
     rules);
 
@@ -67,11 +67,9 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
   }
 
   const zoneListings = Ramda.pipe(
-  Ramda.filter((l: Listing) =>
-    isInSelectedArea(target.zoneIds)(l.zoneId)
-  ),
-  Ramda.filter(hasValidListingPrice),
-  Ramda.filter(isFreshList(pricingRule.maxAgeDays))
+  Ramda.filter((l: Listing) =>isInSelectedArea(target.zoneIds)(l.zoneId)),
+  Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
+  Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
 
   )(listings);
 
@@ -94,11 +92,9 @@ export const getSectionBasedRecommendedPriceOfRule = (pricingRule: PricingRule, 
     }
 
     const sectionListings = Ramda.pipe(
-      Ramda.filter((l: Listing) =>
-      isInSelectedArea(target.sectionIds)(l.sectionId)
-    ),
-      Ramda.filter(hasValidListingPrice),
-      Ramda.filter(isFreshList(pricingRule.maxAgeDays))
+      Ramda.filter((l: Listing) =>isInSelectedArea(target.sectionIds)(l.sectionId)),
+      Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
+      Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
     )(listings);
 
     if (isListSizeValid(sectionListings, pricingRule.minSample) === false) {
@@ -122,9 +118,9 @@ export const getProximityBasedRecommendedPriceOfRule = (pricingRule: PricingRule
     const baseSectionId = target.ofSectionId;
 
     const proximityListings = Ramda.pipe(
-    Ramda.filter(isInProximity(baseSectionId, radius)),
-    Ramda.filter(hasValidListingPrice),
-    Ramda.filter(isFreshList(pricingRule.maxAgeDays))
+    Ramda.filter((l: Listing) => isInProximity(baseSectionId, l.sectionId, radius)),
+    Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
+    Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
     )(listings);
 
     if (isListSizeValid(proximityListings, pricingRule.minSample) === false) {
@@ -182,25 +178,23 @@ export const isInSelectedArea =
   (areaIds: ID[]) =>
   (areaId: ID): boolean =>
     Ramda.includes(areaId, areaIds);
-
+  
 
 export const isInProximity =
-  (ofSectionId: ID, radius: number) =>
-  (listing: Listing): boolean => {
-    const base = Number(ofSectionId);
-    const section = Number(listing.sectionId);
+  (ofSectionId: ID, listSectionId: ID, radius: number) => {
+
+    const baseSection = Number(ofSectionId);
+    const listSection = Number(listSectionId);
 
     return (
-      Number.isFinite(base) &&
-      Number.isFinite(section) &&
-      Math.abs(section - base) <= radius
+      Math.abs(listSection - baseSection) <= radius
     );
+
   }
 
+export const hasValidListingPrice = (listingPrice: number) =>
+  Number.isFinite(listingPrice);
 
-export const hasValidListingPrice = (l: Listing) =>
-  Number.isFinite(l.listing.listingPrice);
 
-
-export const isFreshList = (maxAge?: number) => (l: Listing) =>
-  maxAge == null || l.listing.ageDays <= maxAge;
+export const isFreshList = (maxAge?: number) => (ageDays: number) =>
+  maxAge == null || ageDays <= maxAge;
