@@ -57,8 +57,7 @@ export const getRecommendedPriceOfRule = (pricingRule: PricingRule, listing: Lis
 }
 
 
-export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]
-) => {
+export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
 
   const target = pricingRule.target;
 
@@ -67,10 +66,9 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
   }
 
   const zoneListings = Ramda.pipe(
-  Ramda.filter((l: Listing) =>isInSelectedArea(target.zoneIds)(l.zoneId)),
-  Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
-  Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
-
+    Ramda.filter((l: Listing) =>isInSelectedArea(target.zoneIds)(l.zoneId)),
+    Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
+    Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
   )(listings);
 
 
@@ -118,9 +116,9 @@ export const getProximityBasedRecommendedPriceOfRule = (pricingRule: PricingRule
     const baseSectionId = target.ofSectionId;
 
     const proximityListings = Ramda.pipe(
-    Ramda.filter((l: Listing) => isInProximity(baseSectionId, l.sectionId, radius)),
-    Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
-    Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
+      Ramda.filter((l: Listing) => isInProximity(baseSectionId, l.sectionId, radius)),
+      Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
+      Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
     )(listings);
 
     if (isListSizeValid(proximityListings, pricingRule.minSample) === false) {
@@ -158,11 +156,7 @@ export const isListSizeValid = (listings: Listing[], minSample?: number) => {
 }
 
 
-export const clampPrice = (
-  price: number,
-  floor?: number,
-  ceiling?: number
-) => {
+export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 
   let result = price;
 
@@ -174,14 +168,11 @@ export const clampPrice = (
 };
 
 
-export const isInSelectedArea =
-  (areaIds: ID[]) =>
-  (areaId: ID): boolean =>
+export const isInSelectedArea =(areaIds: ID[]) => (areaId: ID): boolean =>
     Ramda.includes(areaId, areaIds);
 
 
-export const isInProximity =
-  (ofSectionId: ID, listSectionId: ID, radius: number) => {
+export const isInProximity = (ofSectionId: ID, listSectionId: ID, radius: number) => {
 
     const baseSection = Number(ofSectionId);
     const listSection = Number(listSectionId);
@@ -191,6 +182,7 @@ export const isInProximity =
     );
 
   }
+
 
 export const hasValidListingPrice = (listingPrice: number) =>
   Number.isFinite(listingPrice);
