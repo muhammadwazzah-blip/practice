@@ -18,7 +18,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Lower Bowl",
       sectionLabel: "101",
       seatNumber: "1",
-      listing: { listingPrice: 100, ageDays: 1 }
+      seatVitals: { listingPrice: 100, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -28,7 +28,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Lower Bowl",
       sectionLabel: "101",
       seatNumber: "2",
-      listing: { listingPrice: 120, ageDays: 1 }
+      seatVitals: { listingPrice: 120, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -38,7 +38,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Lower Bowl",
       sectionLabel: "102",
       seatNumber: "3",
-      listing: { listingPrice: 140, ageDays: 2 }
+      seatVitals: { listingPrice: 140, ageDays: 2 }
     },
 
     /* -------- SECTION 201 (3 listings) -------- */
@@ -50,7 +50,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Middle Bowl",
       sectionLabel: "201",
       seatNumber: "1",
-      listing: { listingPrice: 80, ageDays: 1 }
+      seatVitals: { listingPrice: 80, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -60,7 +60,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Middle Bowl",
       sectionLabel: "201",
       seatNumber: "2",
-      listing: { listingPrice: 90, ageDays: 1 }
+      seatVitals: { listingPrice: 90, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -70,7 +70,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Middle Bowl",
       sectionLabel: "201",
       seatNumber: "3",
-      listing: { listingPrice: 100, ageDays: 2 }
+      seatVitals: { listingPrice: 100, ageDays: 2 }
     },
 
     /* -------- PROXIMITY (section 301) -------- */
@@ -82,7 +82,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "1",
-      listing: { listingPrice: 150, ageDays: 1 }
+      seatVitals: { listingPrice: 150, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -92,7 +92,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "2",
-      listing: { listingPrice: 160, ageDays: 1 }
+      seatVitals: { listingPrice: 160, ageDays: 1 }
     },
     {
       eventId: "E1",
@@ -102,7 +102,7 @@ export const sampleSnapshot: MarketSnapshot = {
       zoneLabel: "Upper Bowl",
       sectionLabel: "301",
       seatNumber: "3",
-      listing: { listingPrice: 170, ageDays: 2 }
+      seatVitals: { listingPrice: 170, ageDays: 2 }
     }
   ]
 };

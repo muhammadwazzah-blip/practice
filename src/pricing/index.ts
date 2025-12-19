@@ -1,5 +1,5 @@
 import { get } from "node:http";
-import { MarketSnapshot, Criteria, PricingRule, Listing, ID, ComparableScope } from "../types";
+import { MarketSnapshot, Criteria, PricingRule, Seat, ID, ComparableScope } from "../types";
 
 import * as Ramda from "ramda";
 
@@ -39,13 +39,13 @@ export const isCurrencyMissmatched = (
 };
 
 
-export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
+export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
   const zoneListings = Ramda.pipe(
-    Ramda.filter((l: Listing) => filterListingOnTargetAreaBasis(l, pricingRule.target)),
-    Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
-    Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
-  )(listings);
+    Ramda.filter((seat: Seat) => filterListingOnTargetAreaBasis(seat, pricingRule.target)),
+    Ramda.filter((seat: Seat) => hasValidListingPrice(seat.seatVitals.listingPrice)),
+    Ramda.filter((seat: Seat) => isFreshList(pricingRule.maxAgeDays)(seat.seatVitals.ageDays))
+  )(seatsList);
 
 
   if (isListSizeValid(zoneListings, pricingRule.minSample) === false) {
@@ -57,17 +57,17 @@ export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRul
 };
 
 
-export const filterListingOnTargetAreaBasis = (listing: Listing, comparableScope: ComparableScope) => {
+export const filterListingOnTargetAreaBasis = (seat: Seat, comparableScope: ComparableScope) => {
 
     const scopeType = comparableScope.type;
 
     switch (scopeType) {
         case "zone":
-          return isInSelectedArea(comparableScope.zoneIds)(listing.zoneId);
+          return isInSelectedArea(comparableScope.zoneIds)(seat.zoneId);
         case "section":
-          return isInSelectedArea(comparableScope.sectionIds)(listing.sectionId);
+          return isInSelectedArea(comparableScope.sectionIds)(seat.sectionId);
         case "proximity":
-          return isInProximity(comparableScope.ofSectionId, listing.sectionId, comparableScope.radius);
+          return isInProximity(comparableScope.ofSectionId, seat.sectionId, comparableScope.radius);
         default:
             throw null;
     }
@@ -75,9 +75,9 @@ export const filterListingOnTargetAreaBasis = (listing: Listing, comparableScope
 }
 
 
-export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule,listings: Listing[]) => {
+export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
-    const mean = calculateMeanListingPrice(listings);
+    const mean = calculateMeanListingPrice(seatsList);
     const finalPrice = clampPrice(mean + pricingRule.increment,pricingRule.floor,pricingRule.ceiling);
 
     return finalPrice;
@@ -85,9 +85,9 @@ export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule,lis
 }
 
 
-export const calculateMeanListingPrice = (listings: Listing[]) => {
+export const calculateMeanListingPrice = (seatsList: Seat[]) => {
 
-    const prices = Ramda.map( (item: Listing) => item.listing.listingPrice, listings);
+    const prices = Ramda.map( (seat: Seat) => seat.seatVitals.listingPrice, seatsList);
     const total = Ramda.sum(prices);
     const mean = total / prices.length;
 
@@ -96,8 +96,8 @@ export const calculateMeanListingPrice = (listings: Listing[]) => {
 }
 
 
-export const isListSizeValid = (listings: Listing[], minSample?: number) => {
-  return !(Ramda.isEmpty(listings) || Ramda.length(listings) < (minSample ?? 0));
+export const isListSizeValid = (seatsList: Seat[], minSample?: number) => {
+  return !(Ramda.isEmpty(seatsList) || Ramda.length(seatsList) < (minSample ?? 0));
 }
 
 

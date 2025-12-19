@@ -59,7 +59,6 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
     expect(result).toBe(90);
   });
   
-  
 
   it("returns recommended price based on proximity rule", () => {
     const testList = sampleTestSnapshot.listings;

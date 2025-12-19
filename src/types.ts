@@ -1,5 +1,11 @@
 export type ID = string;
 
+export interface MarketSnapshot {
+  event: EventMeta;
+  listings: Seat[];
+}
+
+
 export interface EventMeta {
   eventId: ID;
   name: string;
@@ -8,12 +14,8 @@ export interface EventMeta {
   currency: string;
 }
 
-export interface ListingSnapshot {
-  listingPrice: number;
-  ageDays: number;
-}
 
-export interface Listing {
+export interface Seat {
   eventId: ID;
   zoneId: ID;
   sectionId: ID;
@@ -21,13 +23,16 @@ export interface Listing {
   zoneLabel: string;
   sectionLabel: string;
   seatNumber: string;
-  listing: ListingSnapshot;
+  seatVitals: SeatVitals;
 }
 
-export interface MarketSnapshot {
-  event: EventMeta;
-  listings: Listing[];
+
+export interface SeatVitals {
+  listingPrice: number;
+  ageDays: number;
 }
+
+
 
 /* -------- Pricing criteria -------- */
 
@@ -38,6 +43,14 @@ export type ComparableScope =
   | { type: 'zone'; zoneIds: ID[] }
   | { type: 'section'; sectionIds: ID[] }
   | { type: 'proximity'; ofSectionId: ID; radius: number };
+
+
+export interface Criteria {
+  criteriaId: ID;
+  currency: string;
+  rules: PricingRule[];
+}
+
 
 export interface PricingRule {
   id: ID;
@@ -50,11 +63,6 @@ export interface PricingRule {
   maxAgeDays?: number;
 }
 
-export interface Criteria {
-  criteriaId: ID;
-  currency: string;
-  rules: PricingRule[];
-}
 
 export interface PriceResult {
   price: number;
