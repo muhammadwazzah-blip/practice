@@ -56,6 +56,7 @@ export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRul
 
 };
 
+
 export const filterListingOnTargetAreaBasis = (listing: Listing, comparableScope: ComparableScope) => {
 
     const scopeType = comparableScope.type;

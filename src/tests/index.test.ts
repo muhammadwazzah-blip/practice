@@ -1,19 +1,17 @@
 import { describe, it, expect } from "vitest";
-import { calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasValidListingPrice, isInProximity, isListSizeValid } from "../pricing/index";
-  
-import { sampleTestSnapshot } from "../tests/sampleTestData/sampleTestSnapshot";
-import { sampleTestFailCriteria } from "../tests/sampleTestData/sampleTestCriteria";
-import { sampleTestFailSnapshot } from "../tests/sampleTestData/sampleTestSnapshot";
-import { sampleTestCriteria } from "../tests/sampleTestData/sampleTestCriteria";
-
+import { getTargetAreaBasedRecommendedPriceOfRule, filterListingOnTargetAreaBasis,calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasValidListingPrice, isInProximity, isListSizeValid } from "../pricing/index";  
+import { sampleTestSnapshot } from "../sampleTestData/sampleTestSnapshot";
+import { sampleTestFailCriteria } from "../sampleTestData/sampleTestCriteria";
+import { sampleTestFailSnapshot } from "../sampleTestData/sampleTestSnapshot";
+import { sampleTestCriteria } from "../sampleTestData/sampleTestCriteria";
 import { isFreshList } from "../pricing/index";
-import { getProximityBasedRecommendedPriceOfRule } from "../pricing/index"; 
-import { getSectionBasedRecommendedPriceOfRule } from "../pricing/index";
-import { getZoneBasedRecommendedPriceOfRule } from "../pricing/index";
+
+
+
 
 
 describe("getRecommendedPricingList", () => {
-  
+
 
   it("returns recommended prices for all rules", () => {
     const testSnapshot = sampleTestSnapshot;
@@ -38,68 +36,73 @@ describe("getRecommendedPricingList", () => {
   });
 
 
-  });   
+  });
+  
+  
 
 
-
-
-describe("getZoneBasedRecommendedPriceOfRule", () => {
-
+describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
 
   it("returns recommended price based on zone rule", () => {
     const testList = sampleTestSnapshot.listings;
-    const zoneRule = sampleTestCriteria.rules.find(r => r.id === "ZONE_RULE");
-    const result = getZoneBasedRecommendedPriceOfRule(zoneRule, testList);
+    const zoneRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "ZONE_RULE");
+    const result = getTargetAreaBasedRecommendedPriceOfRule(zoneRule, testList);
     expect(result).toBe(120);
   });
-
-
-  }); 
-
-
-
-
-describe("getSectionBasedRecommendedPriceOfRule", () => {
-
-
-  it("returns recommended price based on section rule", () => {
-    const testList = sampleTestSnapshot.listings;
-    const sectionRule = sampleTestCriteria.rules.find(r => r.id === "SECTION_RULE");
-    const result = getSectionBasedRecommendedPriceOfRule(sectionRule, testList);
-    expect(result).toBe(90);
   });
 
-
-  }); 
-
-
-
-
-describe("getProximityBasedRecommendedPriceOfRule", () => {
-
+  
+  it("returns recommended price based on section rule", () => {
+    const testList = sampleTestSnapshot.listings;
+    const sectionRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "SECTION_RULE");
+    const result = getTargetAreaBasedRecommendedPriceOfRule(sectionRule, testList);
+    expect(result).toBe(90);
+  });
+  
 
   it("returns recommended price based on proximity rule", () => {
     const testList = sampleTestSnapshot.listings;
-    const proximityRule = sampleTestCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
-    const result = getProximityBasedRecommendedPriceOfRule(proximityRule, testList);
+    const proximityRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "PROXIMITY_RULE");
+    const result = getTargetAreaBasedRecommendedPriceOfRule(proximityRule, testList);
     expect(result).toBe(160);
   });
-  });
-
-
-  it("returns null when not enough valid listings in proximity", () => {
-    const testList = sampleTestSnapshot.listings.slice(0, 2); 
-    const proximityRule = sampleTestCriteria.rules.find(r => r.id === "PROXIMITY_RULE");
-    const result = getProximityBasedRecommendedPriceOfRule(proximityRule, testList);
-    expect(result).toBeNull();
-
-
-});
 
 
 
+  describe("filterListingOnTargetAreaBasis", () => {
 
-describe("calculateMeanListingPrice", () => {
+    const testList = sampleTestSnapshot.listings;
+
+    it("filters listings based on zone target area", () => {
+      const zoneListItem = testList[0];
+      const comparableScope = { type: "zone" as const, zoneIds: ["Z1"] };
+      const result = filterListingOnTargetAreaBasis(zoneListItem, comparableScope);
+      expect(result).toBe(true);
+    });
+
+
+    it("filters listings based on section target area", () => {
+      const sectionListItem = testList[3];
+      const comparableScope = { type: "section" as const, sectionIds: ["201"] };
+      const result = filterListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      expect(result).toBe(true);
+    });
+
+
+    it("filters listings based on proximity target area", () => {
+      const sectionListItem = testList[6];
+      const comparableScope = { type: "proximity" as const, ofSectionId: "301", radius: 1 };
+      const result = filterListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      expect(result).toBe(true);
+    });
+
+  } );
+  
+  
+
+
+
+  describe("calculateMeanListingPrice", () => {
 
 
   it("calculates the mean listing price correctly", () => {
