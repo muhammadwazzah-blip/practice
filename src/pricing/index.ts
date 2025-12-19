@@ -18,7 +18,7 @@ export const getRecommendedPricingListOfSeats = (
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
         ruleId: rule.id,
-        recommendedPrice: getTargetAreaBasedRecommendedPriceOfSeat(rule, snapshot.listings)
+        recommendedPrice: filterListAndGetAreaBasedRecommendedPriceOfSeat(rule, snapshot.listings)
     }),
     rules);
 
@@ -36,7 +36,7 @@ export const isCurrencyMissmatched = (
 };
 
 
-export const getTargetAreaBasedRecommendedPriceOfSeat = (pricingRule: PricingRule, seatsList: Seat[]) => {
+export const filterListAndGetAreaBasedRecommendedPriceOfSeat = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
   const filteredSeatsList = Ramda.pipe(
     Ramda.filter((seat: Seat) => filterSeatListingOnTargetAreaBasis(seat, pricingRule.comparableScope)),
@@ -72,6 +72,35 @@ export const filterSeatListingOnTargetAreaBasis = (seat: Seat, comparableScope: 
 }
 
 
+export const isSeatInSelectedArea = (areaIds: ID[]) => (areaId: ID): boolean =>
+    Ramda.includes(areaId, areaIds);
+
+
+export const isSeatInProximity = (ofSectionId: ID, listSectionId: ID, radius: number) => {
+
+    const baseSection = Number(ofSectionId);
+    const listSection = Number(listSectionId);
+
+    return (
+      Math.abs(listSection - baseSection) <= radius
+    );
+
+}
+
+
+export const hasValidListingPrice = (listingPrice: number) =>
+  Number.isFinite(listingPrice);
+
+
+export const isFreshList = (maxAge?: number) => (ageDays: number) =>
+  maxAge == null || ageDays <= maxAge;
+
+
+export const isListSizeValid = (seatsList: Seat[], minSample?: number) => {
+  return !(Ramda.isEmpty(seatsList) || Ramda.length(seatsList) < (minSample ?? 0));
+}
+
+
 export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
     const mean = calculateMeanListingPrice(seatsList);
@@ -93,11 +122,6 @@ export const calculateMeanListingPrice = (seatsList: Seat[]) => {
 }
 
 
-export const isListSizeValid = (seatsList: Seat[], minSample?: number) => {
-  return !(Ramda.isEmpty(seatsList) || Ramda.length(seatsList) < (minSample ?? 0));
-}
-
-
 export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 
   let result = price;
@@ -110,25 +134,3 @@ export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 };
 
 
-export const isSeatInSelectedArea = (areaIds: ID[]) => (areaId: ID): boolean =>
-    Ramda.includes(areaId, areaIds);
-
-
-export const isSeatInProximity = (ofSectionId: ID, listSectionId: ID, radius: number) => {
-
-    const baseSection = Number(ofSectionId);
-    const listSection = Number(listSectionId);
-
-    return (
-      Math.abs(listSection - baseSection) <= radius
-    );
-
-  }
-
-
-export const hasValidListingPrice = (listingPrice: number) =>
-  Number.isFinite(listingPrice);
-
-
-export const isFreshList = (maxAge?: number) => (ageDays: number) =>
-  maxAge == null || ageDays <= maxAge;
