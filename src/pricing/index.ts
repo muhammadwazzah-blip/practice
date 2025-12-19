@@ -1,5 +1,5 @@
 import { get } from "node:http";
-import { MarketSnapshot, Criteria, PricingRule, Seat, ID, ComparableScope } from "../types";
+import { MarketSnapshot, Criteria, PricingRule, Seat, ID, ComparableScope, Result } from "../types";
 
 import * as Ramda from "ramda";
 
@@ -11,10 +11,8 @@ export const getRecommendedPricingListOfSeats = (
 ) => {
 
     if (isCurrencyMissmatched(snapshot, criteria)) {
-        return {
-          ruleId: "Currency mismatch between snapshot and criteria",
-          recommendedPrice: 0
-        }
+     const result: Result = { success: false, error: "Currency mismatch" };
+     return result;
     }
 
     const rules = Ramda.prop("rules", criteria);
@@ -24,7 +22,8 @@ export const getRecommendedPricingListOfSeats = (
     }),
     rules);
 
-    return recommendedPricingList;
+    const result: Result = { success: true, data: recommendedPricingList };
+    return result;
 
 };
 
@@ -33,9 +32,7 @@ export const isCurrencyMissmatched = (
   snapshot: MarketSnapshot,
   criteria: Criteria
 ) => {
-  if (snapshot.event.currency !== criteria.currency) {
-   return true;
-  }
+    return snapshot.event.currency !== criteria.currency;
 };
 
 
@@ -69,7 +66,7 @@ export const filterSeatListingOnTargetAreaBasis = (seat: Seat, comparableScope: 
         case "proximity":
           return isSeatInProximity(comparableScope.ofSectionId, seat.sectionId, comparableScope.radius);
         default:
-            throw null;
+            return false;
     }
 
 }
@@ -87,9 +84,9 @@ export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule, se
 
 export const calculateMeanListingPrice = (seatsList: Seat[]) => {
 
-    const prices = Ramda.map( (seat: Seat) => seat.seatVitals.listingPrice, seatsList);
-    const total = Ramda.sum(prices);
-    const mean = total / prices.length;
+    const prices = Ramda.map( (seat: Seat) => seat.seatVitals.listingPrice,
+    seatsList);
+    const mean = Ramda.mean(prices);
 
     return mean;
 

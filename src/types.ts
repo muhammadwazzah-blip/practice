@@ -64,6 +64,8 @@ export interface PricingRule {
 }
 
 
-export interface PriceResult {
-  price: number;
-}
+export type Result =
+  | { success: true; data: { ruleId: string; recommendedPrice: number|null }[] }
+  | { success: false; error: string };
+
+
