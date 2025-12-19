@@ -5,7 +5,7 @@ import * as Ramda from "ramda";
 
 
 
-export const getRecommendedPricingList = (
+export const getRecommendedPricingListOfSeats = (
   snapshot: MarketSnapshot,
   criteria: Criteria
 ) => {
@@ -20,7 +20,7 @@ export const getRecommendedPricingList = (
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
         ruleId: rule.id,
-        recommendedPrice: getTargetAreaBasedRecommendedPriceOfRule(rule, snapshot.listings)
+        recommendedPrice: getTargetAreaBasedRecommendedPriceOfSeat(rule, snapshot.listings)
     }),
     rules);
 
@@ -39,10 +39,10 @@ export const isCurrencyMissmatched = (
 };
 
 
-export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRule, seatsList: Seat[]) => {
+export const getTargetAreaBasedRecommendedPriceOfSeat = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
   const filteredSeatsList = Ramda.pipe(
-    Ramda.filter((seat: Seat) => filterListingOnTargetAreaBasis(seat, pricingRule.comparableScope)),
+    Ramda.filter((seat: Seat) => filterSeatListingOnTargetAreaBasis(seat, pricingRule.comparableScope)),
     Ramda.filter((seat: Seat) => hasValidListingPrice(seat.seatVitals.listingPrice)),
     Ramda.filter((seat: Seat) => isFreshList(pricingRule.maxAgeDays)(seat.seatVitals.ageDays))
   )(seatsList);
@@ -57,17 +57,17 @@ export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRul
 };
 
 
-export const filterListingOnTargetAreaBasis = (seat: Seat, comparableScope: ComparableScope) => {
+export const filterSeatListingOnTargetAreaBasis = (seat: Seat, comparableScope: ComparableScope) => {
 
     const scopeType = comparableScope.type;
 
     switch (scopeType) {
         case "zone":
-          return isInSelectedArea(comparableScope.zoneIds)(seat.zoneId);
+          return isSeatInSelectedArea(comparableScope.zoneIds)(seat.zoneId);
         case "section":
-          return isInSelectedArea(comparableScope.sectionIds)(seat.sectionId);
+          return isSeatInSelectedArea(comparableScope.sectionIds)(seat.sectionId);
         case "proximity":
-          return isInProximity(comparableScope.ofSectionId, seat.sectionId, comparableScope.radius);
+          return isSeatInProximity(comparableScope.ofSectionId, seat.sectionId, comparableScope.radius);
         default:
             throw null;
     }
@@ -113,11 +113,11 @@ export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 };
 
 
-export const isInSelectedArea = (areaIds: ID[]) => (areaId: ID): boolean =>
+export const isSeatInSelectedArea = (areaIds: ID[]) => (areaId: ID): boolean =>
     Ramda.includes(areaId, areaIds);
 
 
-export const isInProximity = (ofSectionId: ID, listSectionId: ID, radius: number) => {
+export const isSeatInProximity = (ofSectionId: ID, listSectionId: ID, radius: number) => {
 
     const baseSection = Number(ofSectionId);
     const listSection = Number(listSectionId);

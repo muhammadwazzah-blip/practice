@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { getTargetAreaBasedRecommendedPriceOfRule, filterListingOnTargetAreaBasis,calculateMeanListingPrice, clampPrice, getRecommendedPricingList, hasValidListingPrice, isInProximity, isListSizeValid } from "../pricing/index";  
+import { getTargetAreaBasedRecommendedPriceOfSeat, filterSeatListingOnTargetAreaBasis,calculateMeanListingPrice, clampPrice, getRecommendedPricingListOfSeats, hasValidListingPrice, isSeatInProximity, isListSizeValid } from "../pricing/index";  
 import { sampleTestSnapshot } from "../sampleTestData/sampleTestSnapshot";
 import { sampleTestFailCriteria } from "../sampleTestData/sampleTestCriteria";
 import { sampleTestFailSnapshot } from "../sampleTestData/sampleTestSnapshot";
@@ -15,7 +15,7 @@ describe("getRecommendedPricingList", () => {
     const testSnapshot = sampleTestSnapshot;
     const testCriteria = sampleTestCriteria;
 
-    const result = getRecommendedPricingList(testSnapshot, testCriteria);
+    const result = getRecommendedPricingListOfSeats(testSnapshot, testCriteria);
     expect(result).toEqual([
       { ruleId: "ZONE_RULE", recommendedPrice: 120 },
       { ruleId: "SECTION_RULE", recommendedPrice: 90 },
@@ -27,7 +27,7 @@ describe("getRecommendedPricingList", () => {
   it("returns nothing when currency mismatch", () => {
     const testSnapshot = sampleTestFailSnapshot;
     const testCriteria = sampleTestFailCriteria;
-    const result = getRecommendedPricingList(testSnapshot, testCriteria);
+    const result = getRecommendedPricingListOfSeats(testSnapshot, testCriteria);
     expect(result).toEqual(
       { ruleId: "Currency mismatch between snapshot and criteria", recommendedPrice: 0 },
     );
@@ -44,7 +44,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
   it("returns recommended price based on zone rule", () => {
     const testList = sampleTestSnapshot.listings;
     const zoneRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "ZONE_RULE");
-    const result = getTargetAreaBasedRecommendedPriceOfRule(zoneRule, testList);
+    const result = getTargetAreaBasedRecommendedPriceOfSeat(zoneRule, testList);
     expect(result).toBe(120);
   });
   });
@@ -53,7 +53,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
   it("returns recommended price based on section rule", () => {
     const testList = sampleTestSnapshot.listings;
     const sectionRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "SECTION_RULE");
-    const result = getTargetAreaBasedRecommendedPriceOfRule(sectionRule, testList);
+    const result = getTargetAreaBasedRecommendedPriceOfSeat(sectionRule, testList);
     expect(result).toBe(90);
   });
   
@@ -61,7 +61,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
   it("returns recommended price based on proximity rule", () => {
     const testList = sampleTestSnapshot.listings;
     const proximityRule = sampleTestCriteria.rules.find((r: { id: string; }) => r.id === "PROXIMITY_RULE");
-    const result = getTargetAreaBasedRecommendedPriceOfRule(proximityRule, testList);
+    const result = getTargetAreaBasedRecommendedPriceOfSeat(proximityRule, testList);
     expect(result).toBe(160);
   });
 
@@ -74,7 +74,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
     it("filters listings based on zone target area", () => {
       const zoneListItem = testList[0];
       const comparableScope = { type: "zone" as const, zoneIds: ["Z1"] };
-      const result = filterListingOnTargetAreaBasis(zoneListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(zoneListItem, comparableScope);
       expect(result).toBe(true);
     });
 
@@ -82,7 +82,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
     it("filters listings based on section target area", () => {
       const sectionListItem = testList[3];
       const comparableScope = { type: "section" as const, sectionIds: ["201"] };
-      const result = filterListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(sectionListItem, comparableScope);
       expect(result).toBe(true);
     });
 
@@ -90,7 +90,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
     it("filters listings based on proximity target area", () => {
       const sectionListItem = testList[6];
       const comparableScope = { type: "proximity" as const, ofSectionId: "301", radius: 1 };
-      const result = filterListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(sectionListItem, comparableScope);
       expect(result).toBe(true);
     });
 
@@ -181,13 +181,13 @@ describe("isInProximity", () => {
 
 
   it("returns true when listing is within the specified radius", () => {
-    const result = isInProximity("100", "105", 10);
+    const result = isSeatInProximity("100", "105", 10);
     expect(result).toBe(true);
   });
 
 
   it("returns false when listing is outside the specified radius", () => {
-    const result = isInProximity("100", "120", 10);
+    const result = isSeatInProximity("100", "120", 10);
     expect(result).toBe(false);
   });
 
