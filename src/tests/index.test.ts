@@ -1,40 +1,60 @@
 import { describe, it, expect } from "vitest";
 import { getTargetAreaBasedRecommendedPriceOfSeat, filterSeatListingOnTargetAreaBasis,calculateMeanListingPrice, clampPrice, getRecommendedPricingListOfSeats, hasValidListingPrice, isSeatInProximity, isListSizeValid } from "../pricing/index";  
 import { sampleTestSnapshot } from "../sampleTestData/sampleTestSnapshot";
-import { sampleTestFailCriteria } from "../sampleTestData/sampleTestCriteria";
-import { sampleTestFailSnapshot } from "../sampleTestData/sampleTestSnapshot";
+import { sampleTestFailCriteriaCurrency, sampleTestFailCriteriaMinSample } from "../sampleTestData/sampleTestCriteria";
+import { sampleTestFailSnapshotCurrency } from "../sampleTestData/sampleTestSnapshot";
 import { sampleTestCriteria } from "../sampleTestData/sampleTestCriteria";
 import { isFreshList } from "../pricing/index";
+import { error } from "node:console";
 
 
-
-describe("getRecommendedPricingList", () => {
-
+ describe("getRecommendedPricingListOfSeats", () => {   
 
   it("returns recommended prices for all rules", () => {
     const testSnapshot = sampleTestSnapshot;
     const testCriteria = sampleTestCriteria;
 
     const result = getRecommendedPricingListOfSeats(testSnapshot, testCriteria);
-    expect(result).toEqual([
-      { ruleId: "ZONE_RULE", recommendedPrice: 120 },
-      { ruleId: "SECTION_RULE", recommendedPrice: 90 },
-      { ruleId: "PROXIMITY_RULE", recommendedPrice: 160 }
-    ]);
-  });
+    expect(result).toEqual({
+      success: true,
+      data: [
+        { ruleId: "ZONE_RULE", recommendedPrice: 120 },
+        { ruleId: "SECTION_RULE", recommendedPrice: 90 },
+        { ruleId: "PROXIMITY_RULE", recommendedPrice: 160 }
+      ]
+    });
+  });       
 
 
-  it("returns nothing when currency mismatch", () => {
-    const testSnapshot = sampleTestFailSnapshot;
-    const testCriteria = sampleTestFailCriteria;
+  it("returns error when price miss matches", () => {
+    const testSnapshot = sampleTestFailSnapshotCurrency;
+    const testCriteria = sampleTestFailCriteriaCurrency;
+
     const result = getRecommendedPricingListOfSeats(testSnapshot, testCriteria);
-    expect(result).toEqual(
-      { ruleId: "Currency mismatch between snapshot and criteria", recommendedPrice: 0 },
-    );
-  });
+    expect(result).toEqual({
+      success: false,
+      error: "Currency mismatch"
+    });
+  }); 
 
 
-  });
+  it("returns null zone list", () => {
+    const testSnapshot = sampleTestFailSnapshotCurrency;
+    const testCriteria = sampleTestFailCriteriaMinSample;
+
+    const result = getRecommendedPricingListOfSeats(testSnapshot, testCriteria);
+    expect(result).toEqual({
+      success: true,
+      data: [
+        { ruleId: "ZONE_RULE", recommendedPrice: null },
+        { ruleId: "SECTION_RULE", recommendedPrice: 90 },
+        { ruleId: "PROXIMITY_RULE", recommendedPrice: 160 }
+      ]
+    });
+  }); 
+
+
+ });
   
   
 

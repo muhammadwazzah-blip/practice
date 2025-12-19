@@ -108,7 +108,7 @@ export const sampleTestSnapshot: MarketSnapshot = {
 };
 
 
-export const sampleTestFailSnapshot: MarketSnapshot = {
+export const sampleTestFailSnapshotCurrency: MarketSnapshot = {
   event: {
     eventId: "E1",
     name: "Mega Concert",
