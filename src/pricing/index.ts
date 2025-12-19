@@ -41,18 +41,18 @@ export const isCurrencyMissmatched = (
 
 export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRule, seatsList: Seat[]) => {
 
-  const zoneListings = Ramda.pipe(
-    Ramda.filter((seat: Seat) => filterListingOnTargetAreaBasis(seat, pricingRule.target)),
+  const filteredSeatsList = Ramda.pipe(
+    Ramda.filter((seat: Seat) => filterListingOnTargetAreaBasis(seat, pricingRule.comparableScope)),
     Ramda.filter((seat: Seat) => hasValidListingPrice(seat.seatVitals.listingPrice)),
     Ramda.filter((seat: Seat) => isFreshList(pricingRule.maxAgeDays)(seat.seatVitals.ageDays))
   )(seatsList);
 
 
-  if (isListSizeValid(zoneListings, pricingRule.minSample) === false) {
+  if (isListSizeValid(filteredSeatsList, pricingRule.minSample) === false) {
       return null;
   }
 
-  return calculateAndReturnFinalListingPrice(pricingRule, zoneListings);
+  return calculateAndReturnFinalListingPrice(pricingRule, filteredSeatsList);
 
 };
 
@@ -113,7 +113,7 @@ export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 };
 
 
-export const isInSelectedArea =(areaIds: ID[]) => (areaId: ID): boolean =>
+export const isInSelectedArea = (areaIds: ID[]) => (areaId: ID): boolean =>
     Ramda.includes(areaId, areaIds);
 
 

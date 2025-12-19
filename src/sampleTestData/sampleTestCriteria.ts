@@ -8,7 +8,7 @@ export const sampleTestCriteria: Criteria = {
     {
       id: "ZONE_RULE",
       label: "Zone Z1 + 10",
-      target: {
+      comparableScope: {
         type: "zone",
         zoneIds: ["Z1"]
       },
@@ -19,7 +19,7 @@ export const sampleTestCriteria: Criteria = {
     {
       id: "SECTION_RULE",
       label: "Section 201 + 5",
-      target: {
+      comparableScope: {
         type: "section",
         sectionIds: ["201"]
       },
@@ -30,7 +30,7 @@ export const sampleTestCriteria: Criteria = {
     {
       id: "PROXIMITY_RULE",
       label: "Near section 301 + 0",
-      target: {
+      comparableScope: {
         type: "proximity",
         ofSectionId: "301",
         radius: 1
@@ -50,7 +50,7 @@ export const sampleTestFailCriteria: Criteria = {
     {
       id: "ZONE_RULE",
       label: "Zone Z1 + 10",
-      target: {
+      comparableScope: {
         type: "zone",
         zoneIds: ["Z1"]
       },
@@ -61,7 +61,7 @@ export const sampleTestFailCriteria: Criteria = {
     {
       id: "SECTION_RULE",
       label: "Section 201 + 5",
-      target: {
+      comparableScope: {
         type: "section",
         sectionIds: ["201"]
       },
@@ -72,7 +72,7 @@ export const sampleTestFailCriteria: Criteria = {
     {
       id: "PROXIMITY_RULE",
       label: "Near section 301 + 0",
-      target: {
+      comparableScope: {
         type: "proximity",
         ofSectionId: "301",
         radius: 1

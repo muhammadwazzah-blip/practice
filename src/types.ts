@@ -55,7 +55,7 @@ export interface Criteria {
 export interface PricingRule {
   id: ID;
   label: string;
-  target: ComparableScope;
+  comparableScope: ComparableScope;
   increment: SignedIncrement;
   floor?: NumericBound;
   ceiling?: NumericBound;

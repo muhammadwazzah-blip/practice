@@ -8,8 +8,6 @@ import { isFreshList } from "../pricing/index";
 
 
 
-
-
 describe("getRecommendedPricingList", () => {
 
 
@@ -102,7 +100,7 @@ describe("getTargetAreaBasedRecommendedPriceOfRule", () => {
 
 
 
-  describe("calculateMeanListingPrice", () => {
+describe("calculateMeanListingPrice", () => {
 
 
   it("calculates the mean listing price correctly", () => {
@@ -174,7 +172,7 @@ describe("clampPrice", () => {
    });
 
 
-  });
+});
 
 
 

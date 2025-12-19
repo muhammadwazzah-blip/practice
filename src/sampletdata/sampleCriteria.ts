@@ -10,7 +10,7 @@ export const sampleCriteria: Criteria = {
     {
       id: "ZONE_RULE",
       label: "Zone Z1 + 10",
-      target: {
+      comparableScope: {
         type: "zone",
         zoneIds: ["Z1"]
       },
@@ -23,7 +23,7 @@ export const sampleCriteria: Criteria = {
     {
       id: "SECTION_RULE",
       label: "Section 201 + 5",
-      target: {
+      comparableScope: {
         type: "section",
         sectionIds: ["201"]
       },
@@ -36,7 +36,7 @@ export const sampleCriteria: Criteria = {
     {
       id: "PROXIMITY_RULE",
       label: "Near section 301 + 0",
-      target: {
+      comparableScope: {
         type: "proximity",
         ofSectionId: "301",
         radius: 1
