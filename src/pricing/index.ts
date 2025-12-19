@@ -1,5 +1,5 @@
 import { get } from "node:http";
-import { MarketSnapshot, Criteria, PricingRule, Listing, ID } from "../types";
+import { MarketSnapshot, Criteria, PricingRule, Listing, ID, ComparableScope } from "../types";
 
 import * as Ramda from "ramda";
 
@@ -20,7 +20,7 @@ export const getRecommendedPricingList = (
     const rules = Ramda.prop("rules", criteria);
         const recommendedPricingList = Ramda.map((rule: PricingRule) => ({
         ruleId: rule.id,
-        recommendedPrice: getRecommendedPriceOfRule(rule, snapshot.listings)
+        recommendedPrice: getTargetAreaBasedRecommendedPriceOfRule(rule, snapshot.listings)
     }),
     rules);
 
@@ -39,34 +39,10 @@ export const isCurrencyMissmatched = (
 };
 
 
-export const getRecommendedPriceOfRule = (pricingRule: PricingRule, listing: Listing[]) => {
-
-    const scopeType = Ramda.prop("type", pricingRule.target);
-
-    switch (scopeType) {
-        case "zone":
-            return getZoneBasedRecommendedPriceOfRule(pricingRule, listing);
-        case "section":
-            return getSectionBasedRecommendedPriceOfRule(pricingRule, listing);
-        case "proximity":
-            return getProximityBasedRecommendedPriceOfRule(pricingRule, listing);
-        default:
-            throw new Error(`Unsupported scope type: ${scopeType}`);
-    }
-
-}
-
-
-export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
-
-  const target = pricingRule.target;
-
-  if (target.type !== "zone") {
-    return null;
-  }
+export const getTargetAreaBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
 
   const zoneListings = Ramda.pipe(
-    Ramda.filter((l: Listing) =>isInSelectedArea(target.zoneIds)(l.zoneId)),
+    Ramda.filter((l: Listing) => filterListingOnTargetAreaBasis(l, pricingRule.target)),
     Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
     Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
   )(listings);
@@ -80,52 +56,20 @@ export const getZoneBasedRecommendedPriceOfRule = (pricingRule: PricingRule, lis
 
 };
 
+export const filterListingOnTargetAreaBasis = (listing: Listing, comparableScope: ComparableScope) => {
 
-export const getSectionBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
+    const scopeType = comparableScope.type;
 
-    const target = pricingRule.target;
-
-    if (target.type !== "section") {
-        return null;
+    switch (scopeType) {
+        case "zone":
+          return isInSelectedArea(comparableScope.zoneIds)(listing.zoneId);
+        case "section":
+          return isInSelectedArea(comparableScope.sectionIds)(listing.sectionId);
+        case "proximity":
+          return isInProximity(comparableScope.ofSectionId, listing.sectionId, comparableScope.radius);
+        default:
+            throw null;
     }
-
-    const sectionListings = Ramda.pipe(
-      Ramda.filter((l: Listing) =>isInSelectedArea(target.sectionIds)(l.sectionId)),
-      Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
-      Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
-    )(listings);
-
-    if (isListSizeValid(sectionListings, pricingRule.minSample) === false) {
-      return null;
-    }
-
-    return calculateAndReturnFinalListingPrice(pricingRule,sectionListings);
-
-};
-
-
-export const getProximityBasedRecommendedPriceOfRule = (pricingRule: PricingRule, listings: Listing[]) => {
-
-    const target = pricingRule.target;
-
-    if (target.type !== "proximity") {
-        return null;
-    }
-
-    const radius = target.radius;
-    const baseSectionId = target.ofSectionId;
-
-    const proximityListings = Ramda.pipe(
-      Ramda.filter((l: Listing) => isInProximity(baseSectionId, l.sectionId, radius)),
-      Ramda.filter((l: Listing) => hasValidListingPrice(l.listing.listingPrice)),
-      Ramda.filter((l: Listing) => isFreshList(pricingRule.maxAgeDays)(l.listing.ageDays))
-    )(listings);
-
-    if (isListSizeValid(proximityListings, pricingRule.minSample) === false) {
-      return null;
-    }
-
-    return calculateAndReturnFinalListingPrice(pricingRule, proximityListings);
 
 }
 
