@@ -79,6 +79,7 @@ import { error } from "node:console";
   
   
 
+
 describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
 
   it("returns Some(price) for zone rule", () => {
@@ -124,35 +125,36 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
 
 
 
-  describe("filterSeatListingOnTargetAreaBasis", () => {
+
+describe("filterSeatListingOnTargetAreaBasis", () => {
 
   const testList = sampleTestSnapshot.listings;
 
-  it("filters listings based on zone target area", () => {
-    const seat = testList[0];
-    const scope = { type: "zone" as const, zoneIds: ["Z1"] };
+    it("filters listings based on zone target area", () => {
+      const seat = testList[0];
+      const scope = { type: "zone" as const, zoneIds: ["Z1"] };
 
-    expect(
-      filterSeatListingOnTargetAreaBasis(scope)(seat)
-    ).toBe(true);
-  });
+      expect(
+        filterSeatListingOnTargetAreaBasis(scope)(seat)
+      ).toBe(true);
+    });
 
-  it("filters listings based on section target area", () => {
-    const seat = testList[3];
-    const scope = { type: "section" as const, sectionIds: ["201"] };
+    it("filters listings based on section target area", () => {
+      const seat = testList[3];
+      const scope = { type: "section" as const, sectionIds: ["201"] };
 
-    expect(
-      filterSeatListingOnTargetAreaBasis(scope)(seat)
-    ).toBe(true);
-  });
+      expect(
+        filterSeatListingOnTargetAreaBasis(scope)(seat)
+      ).toBe(true);
+    });
 
-  it("filters listings based on proximity target area", () => {
-    const seat = testList[6];
-    const scope = {
-      type: "proximity" as const,
-      ofSectionId: "301",
-      radius: 1
-    };
+    it("filters listings based on proximity target area", () => {
+      const seat = testList[6];
+      const scope = {
+        type: "proximity" as const,
+        ofSectionId: "301",
+        radius: 1
+      };
 
     expect(
       filterSeatListingOnTargetAreaBasis(scope)(seat)
@@ -161,7 +163,6 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
 
 });
 
-  
   
 describe("calculateMeanListingPrice", () => {
 
