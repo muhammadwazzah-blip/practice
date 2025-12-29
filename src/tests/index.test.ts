@@ -86,7 +86,6 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
   });
 
 
-
   describe("filterListingOnTargetAreaBasis", () => {
 
     const testList = sampleTestSnapshot.listings;
@@ -94,7 +93,7 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
     it("filters listings based on zone target area", () => {
       const zoneListItem = testList[0];
       const comparableScope = { type: "zone" as const, zoneIds: ["Z1"] };
-      const result = filterSeatListingOnTargetAreaBasis(zoneListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(comparableScope)(zoneListItem);
       expect(result).toBe(true);
     });
 
@@ -102,7 +101,7 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
     it("filters listings based on section target area", () => {
       const sectionListItem = testList[3];
       const comparableScope = { type: "section" as const, sectionIds: ["201"] };
-      const result = filterSeatListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(comparableScope)(sectionListItem);
       expect(result).toBe(true);
     });
 
@@ -110,16 +109,14 @@ describe("filterListAndGetAreaBasedRecommendedPriceOfSeat", () => {
     it("filters listings based on proximity target area", () => {
       const sectionListItem = testList[6];
       const comparableScope = { type: "proximity" as const, ofSectionId: "301", radius: 1 };
-      const result = filterSeatListingOnTargetAreaBasis(sectionListItem, comparableScope);
+      const result = filterSeatListingOnTargetAreaBasis(comparableScope)(sectionListItem);
       expect(result).toBe(true);
     });
+
 
   } );
   
   
-
-
-
 describe("calculateMeanListingPrice", () => {
 
 

@@ -120,7 +120,7 @@ export const calculateAndReturnFinalListingPrice = (pricingRule: PricingRule, se
 }
 
 
-export const calculateMeanListingPrice = (seatsList: Seat[]) => {
+export const calculateMeanListingPrice = (seatsList: Seat[]): number => {
 
     const prices = Ramda.map( (seat: Seat) => seat.seatVitals.listingPrice,seatsList);
     const mean = Ramda.mean(prices);
@@ -134,9 +134,9 @@ export const clampPrice = (price: number, floor?: number,ceiling?: number) => {
 
   let result = price;
 
-  if (floor != null) result = Math.max(result, floor);
-  if (ceiling != null) result = Math.min(result, ceiling);
+    if (floor != null) result = Math.max(result, floor);
+    if (ceiling != null) result = Math.min(result, ceiling);
 
-  return Math.max(result, 0);
+    return Math.max(result, 0);
 
 };
