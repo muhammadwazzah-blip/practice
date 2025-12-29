@@ -1,3 +1,4 @@
+
 import { getRecommendedPricingListOfSeats } from "./index";
 
 import { sampleSnapshot as snapshot } from "../sampletdata/sampleSnapshot";

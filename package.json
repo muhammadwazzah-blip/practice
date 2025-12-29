@@ -6,6 +6,7 @@
     "test": "vitest"
   },
   "dependencies": {
+    "@carbonteq/fp": "^0.8.2",
     "ramda": "^0.32.0"
   },
   "devDependencies": {
