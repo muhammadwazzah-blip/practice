@@ -1,4 +1,5 @@
-// pricing/index.ts
+
+
 import { Effect } from "effect";
 import * as Ramda from "ramda";
 import { MarketSnapshot, Criteria, PricingRule, Seat, ID, ComparableScope } from "../types";
